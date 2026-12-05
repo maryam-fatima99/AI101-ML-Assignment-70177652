@@ -1,0 +1,4 @@
+Model,Accuracy,Macro-F1,Weighted-F1,Ordinal MAE,Recall 1,Recall 2,Recall 3,Recall 4,Recall 5
+Logistic Regression,0.6267,0.482,0.6383,0.4631,0.4878,0.3448,0.4222,0.4817,0.7735
+Linear SVM,0.6532,0.4789,0.6451,0.4389,0.4472,0.3405,0.4269,0.3528,0.874
+Random Forest,0.6079,0.4237,0.5904,0.5063,0.2683,0.2198,0.434,0.2809,0.8453
