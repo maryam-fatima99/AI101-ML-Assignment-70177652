@@ -1,0 +1,4 @@
+Model,Accuracy,Precision,Recall,F1,ROC-AUC,FN,FP
+Logistic Regression,0.9649,0.975,0.9286,0.9512,0.996,3,1
+SVM (RBF),0.9737,1.0,0.9286,0.963,0.9927,3,0
+Random Forest,0.9737,1.0,0.9286,0.963,0.995,3,0

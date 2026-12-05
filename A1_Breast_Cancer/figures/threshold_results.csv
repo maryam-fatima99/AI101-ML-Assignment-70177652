@@ -1,0 +1,3 @@
+Setting,Precision,Recall,F1,FN,FP
+Default threshold 0.50,1.0,0.9286,0.963,3,0
+Chosen threshold 0.68,1.0,0.9286,0.963,3,0
