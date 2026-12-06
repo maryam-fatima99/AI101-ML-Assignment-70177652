@@ -1,0 +1,150 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=1.7cm,top=1.6cm,bottom=1.6cm,columnsep=0.7cm]{geometry}
+\usepackage{graphicx,booktabs,array,caption,titlesec,microtype,url,hyperref}
+\hypersetup{hidelinks}
+\captionsetup{font=footnotesize,labelfont=bf,skip=3pt}
+\titleformat{\section}{\centering\normalfont\normalsize\bfseries\MakeUppercase}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\normalfont\normalsize\itshape}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt}
+\setlength{\textfloatsep}{6pt plus 2pt}\setlength{\floatsep}{5pt}\setlength{\intextsep}{5pt}
+\pagestyle{plain}
+\renewcommand{\arraystretch}{1.05}
+\newcommand{\tok}[1]{\texttt{\small <#1>}}
+\begin{document}
+\twocolumn[{\centering
+{\scriptsize\bfseries THE UNIVERSITY OF LAHORE $\bullet$ DEPARTMENT OF INTELLIGENT SYSTEMS $\bullet$ AI-101 INTRODUCTION TO ARTIFICIAL INTELLIGENCE\par}
+\vspace{3pt}
+{\Large\bfseries Task C3: Image Captioning with a CNN Encoder and an LSTM Decoder\par}
+\vspace{3pt}
+{\normalsize Maryam Fatima \;|\; Roll No.\ 70177652 \;|\; Section A\par}
+{\footnotesize Repository: https://github.com/maryam-fatima99/AI101-ML-Assignment-70177652 \;|\; Instructor: Dr.\ Muhammad Awais, AI Architect\par}
+\vspace{6pt}}]
+
+\section{Introduction}
+Image captioning turns a picture into a sentence. It is useful for describing images to visually impaired users and for searching large photo collections by meaning. We train two caption generators on Flickr8k: a frozen ResNet-50 [3] or EfficientNet-B0 [4] encoder with an LSTM decoder that merges the image vector with the caption prefix [5], and we compare greedy search with beam search. The best configuration, ResNet-50 with beam search ($k=3$), reached corpus BLEU-1 of 0.593 and BLEU-4 of 0.195 on the test images, but the captions stay generic and rarely count objects.
+
+\section{Problem Statement}
+Given an image $x$, generate a caption $y=(w_1,\dots,w_T)$, a sequence of words from a vocabulary of 2,546 tokens. This is supervised sequence-to-sequence learning (image to text). Success is measured by corpus BLEU-1 to BLEU-4 [6] against all five reference captions of each test image. Constraints: a small dataset (8,091 images), a frozen image encoder, and several equally valid captions per image, which BLEU can only partly reflect.
+
+\section{Dataset Used}
+We use Flickr8k [1], obtained from Kaggle (adityajn105/flickr8k) [2]: 8,091 Flickr photographs, each described by five captions written by human annotators (40,455 captions). The images and captions are used for research only, under the licence terms shown on the Kaggle page. Preprocessing: captions are lowercased, punctuation is removed, single-letter tokens other than ``a'' are dropped, captions are cut at 30 words, and \tok{start} and \tok{end} tokens are added. No image or caption was removed (40,455 of 40,455 kept). Words that occur fewer than 5 times in the training captions become \tok{unk}.
+
+\section{Dataset Statistics}
+\begin{table}[h]\centering\footnotesize
+\begin{tabular}{@{}p{2.9cm}p{4.9cm}@{}}\toprule
+\textbf{Property}&\textbf{Value}\\\midrule
+Images / captions&8,091 / 40,455 (5 per image)\\
+Caption length (words)&mean 10.80, median 10, 95th pct 18\\
+Vocabulary (training captions)&7,412 before, 2,546 after min.\ frequency 5\\
+Missing values&0\,\% (no image or caption removed)\\
+Image features&ResNet-50: 2048-d; EfficientNet-B0: 1280-d\\
+Train / val / test images&6,000 / 1,000 / 1,091\\
+Train / val / test captions&30,000 / 5,000 / 5,455\\\bottomrule
+\end{tabular}
+\caption{Dataset statistics. The split is by image.}
+\end{table}
+\begin{figure}[h]\centering
+\includegraphics[width=0.86\columnwidth]{fig_len.png}
+\caption{Caption-length distribution. The most frequent training words are ``a'', ``in'', ``the'', ``on'', ``is'', ``and'', ``dog'', ``with'' and ``man''.}
+\end{figure}
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised image-to-text learning with an encoder--decoder model. The encoder is a frozen ImageNet CNN; its features are computed once and cached. The decoder follows the ``merge'' design [5]: the image vector goes through a dense layer, the caption prefix through an embedding and an LSTM, and the two are added before a dense layer and a softmax over the vocabulary. Model 1 uses ResNet-50; Model 2 is the variation with a different backbone, EfficientNet-B0. Both are decoded with greedy search and with beam search ($k=3$ and $k=5$), choosing the beam with the best length-normalised log-probability. The code uses PyTorch [7].
+
+\subsection{Data Split Approach}
+The images were shuffled with seed 42 and split by image into 6,000 / 1,000 / 1,091, so that all five captions of an image stay in one set. The vocabulary was built from the training captions only, the validation loss is used for early stopping, and the model weights never see the test images. All six configurations are reported on the test set; no cross-validation was used.
+
+\subsection{Parameter Settings}
+\begin{table}[h]\centering\footnotesize
+\begin{tabular}{@{}p{1.6cm}p{6.2cm}@{}}\toprule
+\textbf{Component}&\textbf{Setting}\\\midrule
+Encoder&frozen ResNet-50 / EfficientNet-B0, 224$\times$224 input\\
+Decoder&embedding 256, LSTM 256 (1 layer), image dense 256 (ReLU), merge by addition, dense 256 (ReLU), softmax over 2,546 words\\
+Training&Adam, lr 0.001, batch 64, dropout 0.5, gradient clipping 5, max.\ 30 epochs, early stopping (patience 3)\\
+Selected&best epoch 7 for both models (stopped at epoch 10)\\
+Hardware&Google Colab, Tesla T4 GPU; decoder training 0.6 min per model\\
+Seed&42\\\bottomrule
+\end{tabular}
+\caption{Architecture and hyperparameters.}
+\end{table}
+
+\section{Results and Analysis}
+\subsection{Results}
+\begin{table}[h]\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}llcccccc@{}}\toprule
+\textbf{Model}&\textbf{Decoding}&\textbf{B-1}&\textbf{B-2}&\textbf{B-3}&\textbf{B-4}&\textbf{Words}&\textbf{Uniq.\%}\\\midrule
+ResNet-50&greedy&0.574&0.395&0.261&0.167&381&85.6\\
+ResNet-50&beam $k{=}3$&0.593&\textbf{0.415}&\textbf{0.287}&\textbf{0.195}&381&81.3\\
+ResNet-50&beam $k{=}5$&\textbf{0.593}&0.415&0.285&0.192&375&80.1\\
+EffNet-B0&greedy&0.574&0.397&0.266&0.175&417&84.0\\
+EffNet-B0&beam $k{=}3$&0.589&0.411&0.283&0.190&377&79.0\\
+EffNet-B0&beam $k{=}5$&0.589&0.412&0.283&0.190&374&76.8\\\bottomrule
+\end{tabular}
+\caption{Corpus BLEU (B-1 to B-4) against five references on the 1,091 test images; Words = distinct words in the generated captions; Uniq.\% = share of distinct captions. Best BLEU in bold.}
+\end{table}
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\columnwidth]{fig_loss.png}
+\caption{Training and validation loss per word. The validation loss stops improving after epoch 5 to 7 while the training loss keeps falling.}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.95\columnwidth]{fig_ex.png}
+\caption{Three good (G1--G3) and three poor (P1--P3) test images, listed in Table 4.}
+\end{figure}
+\begin{table}[h]\centering\footnotesize
+\begin{tabular}{@{}lp{3.6cm}p{3.2cm}@{}}\toprule
+\textbf{\#}&\textbf{Generated (ResNet-50, beam $k{=}3$)}&\textbf{Reference 1}\\\midrule
+G1&a brown dog is running through the snow&a brown dog is running over snow near leafless trees\\
+G2&a brown dog is running through the snow&a brown dog is running on a snow covered path\\
+G3&two dogs run through the grass&two brown dogs are running through the green grass\\
+P1&two dogs are playing tug of war&a black dog bites a white dog on the grass\\
+P2&a young boy wearing a blue shirt and blue jeans is standing on a graffiti covered wall&two boys are running in a metal barrel\\
+P3&a little girl in a pink dress is standing next to a little girl in a red dress&two girls in blue dresses dance\\\bottomrule
+\end{tabular}
+\caption{Generated and reference captions of the six examples (sentence BLEU-4: G1 to G3 = 1.00, P1 = 0.00, P2 and P3 = 0.01).}
+\end{table}
+\begin{table}[h]\centering\footnotesize
+\begin{tabular}{@{}p{3.9cm}cc@{}}\toprule
+\textbf{Word group}&\textbf{References \%}&\textbf{Generated \%}\\\midrule
+male words (man, men, boy, boys)&30.4&41.7\\
+female words (woman, women, girl, girls)&19.8&21.4\\
+number words (one to five)&21.0&4.6\\
+colour words&35.6&54.3\\\bottomrule
+\end{tabular}
+\caption{Share of captions that contain a word of each group (test references vs.\ best configuration).}
+\end{table}
+
+\subsection{Analysis}
+\textbf{Models.} ResNet-50 with beam search ($k=3$) is the best configuration (BLEU-4 0.195). The two encoders are close: EfficientNet-B0 is slightly better with greedy search (0.175 against 0.167) and ResNet-50 with beam search (0.195 against 0.190), and their validation losses are 2.781 and 2.797, so the backbone matters little here. The loss curves show overfitting: the training loss keeps falling while the validation loss flattens after epoch 5 to 7, which early stopping handles.
+
+\textbf{Beam search.} Beam search with $k=3$ improves BLEU-4 over greedy search for both models (0.167 to 0.195 and 0.175 to 0.190), while $k=5$ brings no further gain. It also makes captions more generic: the share of distinct captions falls from 85.6\,\% to 80.1\,\% for ResNet-50 and from 84.0\,\% to 76.8\,\% for EfficientNet-B0, and the number of distinct words drops from 417 to 374 for EfficientNet-B0.
+
+\textbf{Safe, repetitive captions.} Only 887 of 1,091 generated captions are different, and the most frequent one, ``a brown and white dog is running through the grass'', is produced 21 times; the captions use only 381 of the 2,546 vocabulary words, against 3,346 distinct words in the test references. A likely reason is that cross-entropy training rewards frequent patterns: ``a'', ``dog'' and ``man'' dominate the training words (Figure 1), and dog scenes are very common, which also explains why all good examples show running dogs.
+
+\textbf{Errors.} Number words occur in 21.0\,\% of reference captions but only 4.6\,\% of generated ones, so counting is a weak point (P2: ``two boys'' becomes one boy). Colour words are over-produced (54.3\,\% against 35.6\,\%) and are sometimes wrong (P3: blue dresses become pink and red). Actions are confused (P1: dogs fighting become ``tug of war''). Male words appear in 41.7\,\% of generated captions against 30.4\,\% of references, while female words are close (21.4\,\% against 19.8\,\%), which suggests a tendency towards male descriptions that deserves a closer look.
+
+\textbf{Limitations:} frozen encoder without fine-tuning, one training run, BLEU measures word overlap and not meaning, and no comparison with a pretrained captioning model.
+
+\section{Conclusion}
+A merge-style LSTM decoder on frozen CNN features produces readable captions (BLEU-4 0.195 with ResNet-50 and beam search $k=3$), and the choice of backbone mattered little. Beam search helped slightly but made captions more generic, and counting, colours and actions remain weak. Next, we would try attention over the spatial feature map, fine-tuning the encoder and a comparison with a pretrained model such as BLIP.
+
+\section*{\centering AI USE DISCLOSURE}
+I used Claude (Anthropic) for generating the code of the notebook, for explaining the assignment and for drafting the text and layout of this report. The following parts were generated or substantially assisted by AI: all notebook cells and report Sections 1 to 7. I verified this content by running the notebook myself in Google Colab, checking that the printed results match the tables in this report, and reviewing the code and the results. All experiments, results and analysis in this report were produced and checked by me, and I take full responsibility for this work.
+
+\section*{\centering REFERENCES}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\leftmargin}{1.4em}\setlength{\labelwidth}{1.4em}
+\item[{[1]}] M. Hodosh, P. Young and J. Hockenmaier, ``Framing image description as a ranking task: Data, models and evaluation metrics,'' JAIR, vol. 47, pp. 853--899, 2013.
+\item[{[2]}] adityajn105, ``Flickr8k,'' Kaggle. kaggle.com/datasets/adityajn105/flickr8k
+\item[{[3]}] K. He, X. Zhang, S. Ren and J. Sun, ``Deep residual learning for image recognition,'' CVPR, 2016.
+\item[{[4]}] M. Tan and Q. Le, ``EfficientNet: Rethinking model scaling for convolutional neural networks,'' ICML, 2019.
+\item[{[5]}] M. Tanti, A. Gatt and K. P. Camilleri, ``Where to put the image in an image caption generator,'' Natural Language Engineering, vol. 24, no. 3, 2018.
+\item[{[6]}] K. Papineni, S. Roukos, T. Ward and W.-J. Zhu, ``BLEU: a method for automatic evaluation of machine translation,'' ACL, 2002.
+\item[{[7]}] A. Paszke et al., ``PyTorch: An imperative style, high-performance deep learning library,'' NeurIPS, 2019.
+\end{itemize}
+\end{document}
