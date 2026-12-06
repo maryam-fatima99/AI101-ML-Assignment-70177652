@@ -14,7 +14,7 @@
 | Pool | Task | Notebook | Report |
 |---|---|---|---|
 | A (numerical) | A1 Breast Cancer Diagnosis | [A1_notebook.ipynb](A1_Breast_Cancer/A1_notebook.ipynb) | [PDF](A1_Breast_Cancer/report/70177652_A1_Report.pdf) |
-| B (numerical + text) | B3 Clothing Review Ratings | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | (to be added) |
+| B (numerical + text) | B3 Clothing Review Ratings | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [PDF](B3_Clothing_Reviews/report/70177652_B3_Report.pdf) |
 | C (sequence-to-sequence) | C3 Image Captioning | (to be added) | (to be added) |
 
 Bonus tasks: none.
