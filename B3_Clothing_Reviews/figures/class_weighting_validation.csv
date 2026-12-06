@@ -1,0 +1,4 @@
+Model,No class weights,Class weights,Gain from weighting
+Linear SVM,0.4348,0.4786,0.0438
+Logistic Regression,0.4506,0.4877,0.0372
+Random Forest,0.2589,0.4378,0.1789

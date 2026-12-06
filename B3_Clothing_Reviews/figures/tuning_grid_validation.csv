@@ -1,0 +1,17 @@
+Model,Params,weighted,Val macro-F1,Val accuracy
+Logistic Regression,"{'C': 0.1, 'class_weight': None}",False,0.2497,0.5981
+Logistic Regression,"{'C': 0.1, 'class_weight': 'balanced'}",True,0.4501,0.5963
+Logistic Regression,"{'C': 1, 'class_weight': None}",False,0.415,0.6596
+Logistic Regression,"{'C': 1, 'class_weight': 'balanced'}",True,0.4877,0.6337
+Logistic Regression,"{'C': 10, 'class_weight': None}",False,0.4506,0.6387
+Logistic Regression,"{'C': 10, 'class_weight': 'balanced'}",True,0.4672,0.6243
+Linear SVM,"{'C': 0.01, 'class_weight': None}",False,0.2054,0.5783
+Linear SVM,"{'C': 0.01, 'class_weight': 'balanced'}",True,0.4362,0.6399
+Linear SVM,"{'C': 0.1, 'class_weight': None}",False,0.4019,0.6561
+Linear SVM,"{'C': 0.1, 'class_weight': 'balanced'}",True,0.4786,0.6596
+Linear SVM,"{'C': 1, 'class_weight': None}",False,0.4348,0.6375
+Linear SVM,"{'C': 1, 'class_weight': 'balanced'}",True,0.4496,0.6287
+Random Forest,"{'max_depth': 20, 'class_weight': None}",False,0.1659,0.5615
+Random Forest,"{'max_depth': 20, 'class_weight': 'balanced_subsample'}",True,0.4378,0.631
+Random Forest,"{'max_depth': None, 'class_weight': None}",False,0.2589,0.6016
+Random Forest,"{'max_depth': None, 'class_weight': 'balanced_subsample'}",True,0.2528,0.5904

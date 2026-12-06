@@ -1,0 +1,4 @@
+Features,n features,Accuracy,Macro-F1,Weighted-F1,Ordinal MAE
+Structured only,35,0.28,0.2023,0.3206,1.4728
+Text only,10000,0.6291,0.4871,0.6403,0.4557
+Combined,10035,0.6267,0.482,0.6383,0.4631
