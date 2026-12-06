@@ -1,0 +1,7 @@
+Model,Decoding,BLEU-1,BLEU-2,BLEU-3,BLEU-4,Distinct words,Mean length,Unique captions %
+Model 1 (ResNet-50),greedy,0.5741,0.3945,0.2605,0.1668,381,10.5747,85.6095
+Model 1 (ResNet-50),beam k=3,0.5928,0.4151,0.2869,0.195,381,10.549,81.3016
+Model 1 (ResNet-50),beam k=5,0.5932,0.4145,0.285,0.1919,375,10.5325,80.11
+Model 2 (EfficientNet-B0),greedy,0.5741,0.3969,0.2656,0.1748,417,10.572,83.9597
+Model 2 (EfficientNet-B0),beam k=3,0.5891,0.411,0.2827,0.1896,377,10.78,79.0101
+Model 2 (EfficientNet-B0),beam k=5,0.5894,0.4117,0.2833,0.1904,374,10.7214,76.8103
